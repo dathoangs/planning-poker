@@ -1,0 +1,26 @@
+name: Supabase keep-alive
+
+on:
+  schedule:
+    # Every 2 days at 03:00 UTC. GitHub disables schedules after 60 days of
+    # repository inactivity; use workflow_dispatch or an external scheduler
+    # (for example cron-job.org) as a fallback.
+    - cron: "0 3 */2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Supabase REST
+        # Requires `grant select on public.rooms to anon;` from 0001_schema.sql.
+        # RLS returns no rows, but the request still counts as project activity.
+        # Never print the secret: -s suppresses progress and -f turns 4xx/5xx
+        # into a failure without echoing request headers.
+        run: |
+          curl -sf "${{ secrets.VITE_SUPABASE_URL }}/rest/v1/rooms?select=id&limit=1" \
+            -H "apikey: ${{ secrets.VITE_SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.VITE_SUPABASE_ANON_KEY }}"
