@@ -126,15 +126,18 @@ describe("HomePage", () => {
     expect(screen.getByLabelText("Your name")).toHaveValue("Alex");
   });
 
-  it("shows an error and stays on the page when the name is missing", async () => {
+  it("shows an error on the name field and stays on the page when the name is missing", async () => {
     const user = userEvent.setup();
     renderHome(createBackendWithFixedCode());
 
     await user.click(screen.getByRole("button", { name: "Create room" }));
 
-    expect(
-      screen.getByText("Enter a name between 1 and 40 characters."),
-    ).toBeInTheDocument();
+    const nameInput = screen.getByLabelText("Your name");
+    expect(nameInput).toHaveAttribute("aria-invalid", "true");
+    expect(nameInput).toHaveFocus();
+    expect(nameInput).toHaveAccessibleDescription(
+      "Enter a name between 1 and 40 characters.",
+    );
     expect(screen.queryByText(/Room route/)).not.toBeInTheDocument();
   });
 

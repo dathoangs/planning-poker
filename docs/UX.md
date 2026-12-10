@@ -71,7 +71,7 @@ Interface contract: routes, layout, states, English copy, responsive behavior, a
 
 ### Content
 
-- `Your name` is shared by both forms (1–40 chars, prefilled from `localStorage`).
+- `Your name` is shared by both forms (1–40 chars, prefilled from `localStorage`). Name errors render directly below this field and move focus to it.
 - **Start a room**
   - `Room name (optional)` (≤ 60, placeholder `e.g. Sprint 42 planning`)
   - `Card deck` select: `Fibonacci` (default, `0,1,2,3,5,8,13,21,34,?`), `T-shirt sizes` (`XS,S,M,L,XL,?`), `Powers of 2` (`0,1,2,4,8,16,32,64,?`), `Custom…`

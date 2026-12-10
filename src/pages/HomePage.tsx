@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import {
   ArrowRight,
   Loader2,
@@ -45,7 +45,10 @@ export function HomePage() {
   const backend = useBackend();
   const navigate = useNavigate();
 
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
   const [name, setName] = useState(() => getSavedName() ?? "");
+  const [nameError, setNameError] = useState<string | null>(null);
   const [roomName, setRoomName] = useState("");
   const [deckPreset, setDeckPreset] =
     useState<DeckChoice>(DEFAULT_DECK_PRESET_ID);
@@ -57,12 +60,14 @@ export function HomePage() {
   const createError = error?.form === "create" ? error.message : null;
   const joinError = error?.form === "join" ? error.message : null;
 
-  function validateName(form: FormKind): string | null {
+  function validateName(): string | null {
     const trimmed = name.trim();
     if (trimmed.length < 1 || trimmed.length > 40) {
-      setError({ form, message: NAME_ERROR });
+      setNameError(NAME_ERROR);
+      nameInputRef.current?.focus();
       return null;
     }
+    setNameError(null);
     return trimmed;
   }
 
@@ -80,7 +85,7 @@ export function HomePage() {
     if (pending) return;
     setError(null);
 
-    const trimmedName = validateName("create");
+    const trimmedName = validateName();
     if (!trimmedName) return;
 
     const trimmedRoomName = roomName.trim();
@@ -116,7 +121,7 @@ export function HomePage() {
     if (pending) return;
     setError(null);
 
-    const trimmedName = validateName("join");
+    const trimmedName = validateName();
     if (!trimmedName) return;
 
     const normalizedCode = normalizeRoomCode(code);
@@ -162,15 +167,26 @@ export function HomePage() {
           <Label htmlFor="name">Your name</Label>
           <Input
             id="name"
+            ref={nameInputRef}
             className="mt-2"
             value={name}
             onChange={(event) => {
               setName(event.target.value);
+              if (nameError) setNameError(null);
               if (error) setError(null);
             }}
             placeholder="e.g. Alex"
             autoComplete="name"
+            aria-invalid={nameError ? true : undefined}
+            aria-describedby={nameError ? "name-error" : undefined}
           />
+          <p
+            id="name-error"
+            aria-live="polite"
+            className="mt-1.5 min-h-5 text-sm text-destructive"
+          >
+            {nameError}
+          </p>
         </div>
 
         <div className="mt-6 grid gap-5 sm:grid-cols-2">
